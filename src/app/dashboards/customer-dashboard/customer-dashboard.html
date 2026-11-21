@@ -13,7 +13,7 @@
     </div>
 
     <!-- Profile (top-right corner) -->
-    <app-profile-menu />
+    <app-profile-menu [name]="session()?.name ?? 'Customer'" />
   </header>
 
   <!-- Navigation Bar -->

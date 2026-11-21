@@ -229,6 +229,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .span-2 { grid-column: span 2; }
+.span-3 { grid-column: 1 / -1; } 
 
 /* ---- fields ---- */
 .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -469,7 +470,7 @@ h1, h2, h3, p { margin: 0; }
   .form { padding: 28px 20px 0; }
   .form-footer { margin: auto -20px 0; padding: 14px 20px; }
   .grid, .grid-3 { grid-template-columns: 1fr; }
-  .span-2 { grid-column: auto; }
+  .span-2, .span-3 { grid-column: auto; }
   .submit-btn { width: 100%; }
 }
 

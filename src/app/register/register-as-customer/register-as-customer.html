@@ -88,14 +88,22 @@
           <div><h3>Address</h3><p>Where you need the service</p></div>
         </header>
 
-        <div class="grid">
-          <div class="field span-2">
+       <div class="grid grid-3">                                      <!-- [CHANGED] was "grid" -->
+  <div class="field span-3">  
             <label for="address">Street address <span class="req">*</span></label>
             <div class="input-wrap" [class.invalid]="fieldError('address')">
               <input id="address" type="text" formControlName="address" placeholder="House no., street, area" autocomplete="street-address" />
             </div>
             @if (fieldError('address'); as e) { <span class="status bad">{{ e }}</span> }
           </div>
+
+            <div class="field">
+    <label for="city">City <span class="req">*</span></label>
+    <div class="input-wrap" [class.invalid]="fieldError('city')">
+      <input id="city" type="text" formControlName="city" placeholder="e.g. Kolkata" autocomplete="address-level2" />
+    </div>
+    @if (fieldError('city'); as e) { <span class="status bad">{{ e }}</span> }
+  </div>
 
           <div class="field">
             <label for="state">State <span class="req">*</span></label>
