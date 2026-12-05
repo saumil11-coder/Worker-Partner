@@ -9,23 +9,26 @@ import { AuthService } from './auth-service';
 // Flow: take the token from the session -> add "Authorization: Bearer <token>" header
 // -> send the request. If the server answers 401 (token expired or invalid),
 // log the user out and send them to the login page.
+const PUBLIC_URLS = ['/find/', '/register/'];   // [NEW] use your real paths
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
- const auth = inject(AuthService);
+  const auth = inject(AuthService);
   const router = inject(Router);
+
+  const isPublic = PUBLIC_URLS.some((u) => req.url.includes(u));   // [NEW]
   const token = auth.token();
 
-  // Requests are immutable in Angular, so we clone and add the header.
-  const authReq = token
+  const authReq = token && !isPublic                               // [CHANGED] skip public URLs
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-    : req; // not logged in (e.g. the login call itself): send as is
+    : req;
 
-     return next(authReq).pipe(
+  return next(authReq).pipe(
     catchError((err) => {
-      if (err.status === 401 && !req.url.includes('/login')) {
+      if (err.status === 401 && !isPublic) {                       // [CHANGED]
         auth.logout();
         router.navigate(['/']);
       }
-      return throwError(() => err); // let the caller still see the error
+      return throwError(() => err);
     }),
   );
 };

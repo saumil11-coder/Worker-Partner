@@ -59,13 +59,29 @@ export class AuthService {
   }
 
   // [NEW] Reads the saved session at startup. Returns null if none or corrupted.
-  private restore(): Session | null {
-    try {
-      const raw = localStorage.getItem('session');
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
+ private restore(): Session | null {
+  try {
+    const raw = localStorage.getItem('session');
+    if (!raw) return null;
+    const s: Session = JSON.parse(raw);
+    return this.isExpired(s.token) ? this.discard() : s;   // [CHANGED] ignore expired tokens
+  } catch {
+    return null;
   }
- 
+}
+
+// [NEW] A JWT's middle part is base64 JSON that contains "exp" (seconds since 1970).
+private isExpired(token: string): boolean {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return payload.exp * 1000 < Date.now();
+  } catch {
+    return true;   // unreadable token: treat as expired
+  }
+}
+
+private discard(): null {
+  localStorage.removeItem('session');
+  return null;
+}
 }

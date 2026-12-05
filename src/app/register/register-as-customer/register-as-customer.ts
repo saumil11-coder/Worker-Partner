@@ -42,6 +42,7 @@ export class RegisterAsCustomer {
 
       // Right Panel Fields
       address: ['', Validators.required],
+      city: ['', Validators.required],
       state: ['', Validators.required],
       pincode: ['', [Validators.required, Validators.pattern('^[0-9]{6}$')]],
       password: ['', [Validators.required, Validators.minLength(6)]],
