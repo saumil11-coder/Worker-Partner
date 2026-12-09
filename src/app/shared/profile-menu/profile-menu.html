@@ -10,11 +10,11 @@
         <span class="avatar big">{{ initials() }}</span>
         <div>
           <strong>{{ name() }}</strong>
-          <small>Customer</small>
+          <small>{{ roleLabel() }}</small>                              <!-- [CHANGED] was the fixed text "Customer" -->
         </div>
       </div>
 
-      @for (item of items; track item.label) {
+      @for (item of items(); track item.label) {                        <!-- [CHANGED] items() with brackets: it is a computed signal now -->
         <button type="button" class="menu-item" role="menuitem" (click)="onItemClick(item)">
           <span>{{ item.icon }}</span> {{ item.label }}
         </button>
@@ -28,7 +28,12 @@
   }
 </div>
 
-<!-- Saved Addresses popup (add / edit / delete) -->
+<!-- Saved Addresses popup (add / edit / delete) [EXISTING] -->
 @if (addressesOpen()) {
   <app-address-picker mode="manage" (closed)="addressesOpen.set(false)" />
+}
+
+<!-- [NEW] My Profile popup (customer or employee version, decided inside the component) -->
+@if (profileOpen()) {
+  <app-profile-modal (closed)="profileOpen.set(false)" />
 }

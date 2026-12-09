@@ -84,4 +84,11 @@ private discard(): null {
   localStorage.removeItem('session');
   return null;
 }
+updateName(name: string): void {
+  const s = this._session();
+  if (!s) return;
+  const next = { ...s, name };
+  this._session.set(next);
+  localStorage.setItem('session', JSON.stringify(next));
+}
 }

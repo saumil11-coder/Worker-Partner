@@ -16,5 +16,11 @@ export const API_ENDPOINTS = {
  updateActiveAddress: `${environment.apiUrl}/update/allActiveAddress`,
   insertNewAddress: `${environment.apiUrl}/insert/newAddress`,
    deleteActiveAddress: `${environment.apiUrl}/delete/allActiveAddress`,
+ getCustomerProfile: `${environment.apiUrl}/get/customerProfile`,          
+updateCustomerProfile: `${environment.apiUrl}/update/customerProfile`,     
+changeCustomerPassword: `${environment.apiUrl}/update/customerPassword`,  
+getEmployeeProfile: `${environment.apiUrl}/get/employeeProfile`,         // [NEW]
+updateEmployeeProfile: `${environment.apiUrl}/update/employeeProfile`,   // [NEW]
+changeEmployeePassword: `${environment.apiUrl}/update/employeePassword`, // [NEW]
 
 }

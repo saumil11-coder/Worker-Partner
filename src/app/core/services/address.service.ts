@@ -77,4 +77,8 @@ export class AddressService {
       .delete(API_ENDPOINTS.deleteActiveAddress, { params: { id } })
       .pipe(switchMap(() => this.fetchAll()));
   }
+  clear(): void {
+  this._addresses.set([]);
+  this.loaded = false;
+}
 }

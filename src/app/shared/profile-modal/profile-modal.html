@@ -1,0 +1,260 @@
+<div class="overlay" (click)="onBackdrop()">
+  <div class="modal" [class.wide]="isEmployee()" role="dialog" aria-modal="true" aria-labelledby="profile-title" (click)="$event.stopPropagation()">
+
+    <header class="modal-head">
+      <h2 id="profile-title">My profile</h2>
+      <button type="button" class="close" aria-label="Close" (click)="closed.emit()">✕</button>
+    </header>
+
+    @if (profileService.loading() && !profileService.profile()) {
+      <div class="skeleton tall"></div>
+      <div class="skeleton"></div>
+    } @else if (profileService.error()) {
+      <div class="error-box">
+        <p>We couldn't load your profile.</p>
+        <button type="button" class="btn-ghost" (click)="profileService.load()">Try again</button>
+      </div>
+    } @else if (profileService.profile(); as p) {
+
+      <!-- identity strip: avatar, name, role, one Edit button for the whole profile -->
+      <div class="identity">
+        <span class="avatar">{{ initials() }}</span>
+        <div class="identity-text">
+          <strong>{{ p.firstName }} {{ p.lastName }}</strong>
+          <small>{{ p.email }}</small>
+        </div>
+        <span class="chip">{{ roleLabel() }}</span>
+        @if (!editing()) {
+          <button type="button" class="btn-edit" (click)="startEdit()">✎ Edit profile</button>
+        }
+      </div>
+
+      @if (saveOk() && !editing()) { <p class="status ok banner">✓ {{ saveOk() }}</p> }
+
+      <form [formGroup]="profileForm" (ngSubmit)="save()" novalidate>
+        <div class="cols" [class.single]="!isEmployee()">
+
+          <!-- ============ Personal details (both roles) ============ -->
+          <section class="panel">
+            <header class="panel-head"><h3>Personal details</h3></header>
+
+            @if (!editing()) {
+              <dl class="details">
+                <div class="detail"><dt>First name</dt><dd>{{ p.firstName }}</dd></div>
+                <div class="detail"><dt>Last name</dt><dd>{{ p.lastName }}</dd></div>
+                <div class="detail"><dt>Mobile</dt><dd>+91 {{ p.phone }}</dd></div>
+                <div class="detail"><dt>Email</dt><dd>{{ p.email }}</dd></div>
+              </dl>
+            } @else {
+              <div class="grid grid-2">
+                <div class="field">
+                  <label for="pf-first">First name</label>
+                  <div class="input-wrap" [class.invalid]="fieldError('firstName')">
+                    <input id="pf-first" type="text" formControlName="firstName" autocomplete="given-name" />
+                  </div>
+                  @if (fieldError('firstName'); as e) { <span class="status bad">{{ e }}</span> }
+                </div>
+
+                <div class="field">
+                  <label for="pf-last">Last name</label>
+                  <div class="input-wrap" [class.invalid]="fieldError('lastName')">
+                    <input id="pf-last" type="text" formControlName="lastName" autocomplete="family-name" />
+                  </div>
+                  @if (fieldError('lastName'); as e) { <span class="status bad">{{ e }}</span> }
+                </div>
+
+                <div class="field">
+                  <label for="pf-phone">Mobile number</label>
+                  <div class="input-wrap" [class.invalid]="fieldError('phone')">
+                    <span class="prefix">+91</span>
+                    <input id="pf-phone" type="tel" inputmode="numeric" maxlength="10" formControlName="phone" autocomplete="tel-national" />
+                  </div>
+                  @if (fieldError('phone'); as e) { <span class="status bad">{{ e }}</span> }
+                </div>
+
+                <div class="field">
+                  <label for="pf-email">Email <span class="hint">can't be changed</span></label>
+                  <div class="input-wrap disabled">
+                    <input id="pf-email" type="email" [value]="p.email" disabled />
+                  </div>
+                </div>
+              </div>
+            }
+          </section>
+
+          @if (isEmployee()) {
+            <!-- ============ Identity verification (employee only) ============ -->
+            <section class="panel">
+              <header class="panel-head"><h3>Identity verification</h3></header>
+
+              @if (!editing()) {
+                <dl class="details one-col">
+                  <div class="detail">
+                    <dt>Aadhar number</dt>
+                    <dd>
+                      {{ p.aadharMasked || '—' }}
+                      <span class="badge" [class.ok]="p.aadharVerified">{{ p.aadharVerified ? '✓ Verified' : 'Not verified' }}</span>
+                    </dd>
+                  </div>
+                  <div class="detail">
+                    <dt>PAN number</dt>
+                    <dd>
+                      {{ p.panMasked || '—' }}
+                      <span class="badge" [class.ok]="p.panVerified">{{ p.panVerified ? '✓ Verified' : 'Not verified' }}</span>
+                    </dd>
+                  </div>
+                </dl>
+              } @else {
+                <div class="grid grid-1">
+                  <div class="field">
+                    <label for="pf-aadhar">Aadhar number @if (p.aadharMasked) { <span class="hint">blank keeps {{ p.aadharMasked }}</span> }</label>
+                    <div class="input-wrap" [class.invalid]="fieldError('aadharNumber')" [class.verified]="aadharVerified()">
+                      <input id="pf-aadhar" type="text" inputmode="numeric" maxlength="12" formControlName="aadharNumber" placeholder="New 12-digit number" />
+                      <button type="button" class="verify-btn" [class.done]="aadharVerified()" (click)="verifyAadhar()">
+                        {{ aadharVerified() ? 'Verified' : 'Verify' }}
+                      </button>
+                    </div>
+                    @if (aadharMessage()) {
+                      <span class="status" [class.ok]="aadharVerified()" [class.bad]="!aadharVerified()">{{ aadharVerified() ? '✓' : '✗' }} {{ aadharMessage() }}</span>
+                    } @else if (fieldError('aadharNumber'); as e) {
+                      <span class="status bad">{{ e }}</span>
+                    }
+                  </div>
+
+                  <div class="field">
+                    <label for="pf-pan">PAN number @if (p.panMasked) { <span class="hint">blank keeps {{ p.panMasked }}</span> }</label>
+                    <div class="input-wrap" [class.invalid]="fieldError('panNumber')" [class.verified]="panVerified()">
+                      <input id="pf-pan" type="text" maxlength="10" class="upper" formControlName="panNumber" (input)="upperPan()" placeholder="New PAN, e.g. ABCDE1234F" />
+                      <button type="button" class="verify-btn" [class.done]="panVerified()" (click)="verifyPan()">
+                        {{ panVerified() ? 'Verified' : 'Verify' }}
+                      </button>
+                    </div>
+                    @if (panMessage()) {
+                      <span class="status" [class.ok]="panVerified()" [class.bad]="!panVerified()">{{ panVerified() ? '✓' : '✗' }} {{ panMessage() }}</span>
+                    } @else if (fieldError('panNumber'); as e) {
+                      <span class="status bad">{{ e }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </section>
+
+            <!-- ============ Professions (employee only, full width) ============ -->
+            <section class="panel full">
+              <header class="panel-head"><h3>Your professions</h3><p>Up to three. The first one is your primary.</p></header>
+
+              @if (!editing()) {
+                <div class="tags">
+                  @for (x of p.professionList ?? []; track x; let i = $index) {
+                    <span class="tag" [class.primary]="i === 0">{{ x }}@if (i === 0) { · Primary }</span>
+                  } @empty {
+                    <span class="muted">No professions added</span>
+                  }
+                </div>
+              } @else {
+                <div class="grid grid-3">
+                  <div class="field">
+                    <label for="pf-prof1">Primary profession</label>
+                    <div class="input-wrap select-wrap" [class.invalid]="fieldError('profession1')">
+                      <select id="pf-prof1" formControlName="profession1">
+                        <option [ngValue]="null" disabled>{{ professionsLoading() ? 'Loading…' : 'Select primary' }}</option>
+                        @for (x of professions(); track x) { <option [ngValue]="x">{{ x }}</option> }
+                      </select>
+                    </div>
+                    @if (professionsError()) {
+                      <span class="status bad">Couldn't load professions. <button type="button" class="link-btn" (click)="loadProfessions()">Retry</button></span>
+                    } @else if (fieldError('profession1'); as e) {
+                      <span class="status bad">{{ e }}</span>
+                    }
+                  </div>
+
+                  <div class="field">
+                    <label for="pf-prof2">Second <span class="hint">optional</span></label>
+                    <div class="input-wrap select-wrap">
+                      <select id="pf-prof2" formControlName="profession2">
+                        <option [ngValue]="null">Select second</option>
+                        @for (x of profession2Options(); track x) { <option [ngValue]="x">{{ x }}</option> }
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="pf-prof3">Third <span class="hint">optional</span></label>
+                    <div class="input-wrap select-wrap">
+                      <select id="pf-prof3" formControlName="profession3">
+                        <option [ngValue]="null">Select third</option>
+                        @for (x of profession3Options(); track x) { <option [ngValue]="x">{{ x }}</option> }
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              }
+            </section>
+          }
+        </div>
+
+        @if (editing()) {
+          @if (saveError()) { <p class="status bad">{{ saveError() }}</p> }
+          <div class="actions">
+            <button type="button" class="btn-ghost" (click)="cancelEdit()">Cancel</button>
+            <button type="submit" class="btn-primary" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save changes' }}</button>
+          </div>
+        }
+      </form>
+
+      <!-- ============ Change password (collapsed by default, both roles) ============ -->
+      <section class="panel pw">
+        <header class="panel-head row">
+          <div><h3>Password</h3>@if (passwordOpen()) { <p>Use at least 6 characters</p> }</div>
+          <div class="row-actions">
+            @if (passwordOpen()) {
+              <button type="button" class="link-btn" (click)="showPasswords.set(!showPasswords())">{{ showPasswords() ? 'Hide' : 'Show' }}</button>
+            }
+            <button type="button" class="btn-ghost small" (click)="togglePassword()">{{ passwordOpen() ? 'Close' : 'Change password' }}</button>
+          </div>
+        </header>
+
+        @if (passwordOpen()) {
+          <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+            <div class="grid grid-3">
+              <div class="field">
+                <label for="pw-current">Current password</label>
+                <div class="input-wrap" [class.invalid]="passwordError('currentPassword')">
+                  <input id="pw-current" [type]="showPasswords() ? 'text' : 'password'" formControlName="currentPassword" autocomplete="current-password" />
+                </div>
+                @if (passwordError('currentPassword'); as e) { <span class="status bad">{{ e }}</span> }
+              </div>
+
+              <div class="field">
+                <label for="pw-new">New password</label>
+                <div class="input-wrap" [class.invalid]="passwordError('newPassword')">
+                  <input id="pw-new" [type]="showPasswords() ? 'text' : 'password'" formControlName="newPassword" autocomplete="new-password" />
+                </div>
+                @if (passwordError('newPassword'); as e) { <span class="status bad">{{ e }}</span> }
+              </div>
+
+              <div class="field">
+                <label for="pw-confirm">Confirm new password</label>
+                <div class="input-wrap" [class.invalid]="passwordError('confirmPassword') || passwordsMismatch()">
+                  <input id="pw-confirm" [type]="showPasswords() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" />
+                </div>
+                @if (passwordsMismatch()) {
+                  <span class="status bad">Passwords don't match</span>
+                } @else if (passwordError('confirmPassword'); as e) {
+                  <span class="status bad">{{ e }}</span>
+                }
+              </div>
+            </div>
+
+            @if (pwError()) { <p class="status bad">{{ pwError() }}</p> }
+            @if (pwOk()) { <p class="status ok">✓ {{ pwOk() }}</p> }
+
+            <div class="actions">
+              <button type="submit" class="btn-primary" [disabled]="pwSaving()">{{ pwSaving() ? 'Updating…' : 'Update password' }}</button>
+            </div>
+          </form>
+        }
+      </section>
+    }
+  </div>
+</div>
