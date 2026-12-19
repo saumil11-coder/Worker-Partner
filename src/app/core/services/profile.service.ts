@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap , switchMap} from 'rxjs';
 import { API_ENDPOINTS } from '../api-endpoints';
 import { AuthService } from './auth-service';
 
@@ -54,10 +54,14 @@ export class ProfileService {
     });
   }
 
-  update(data: ProfileUpdate): Observable<Profile> {
-    return this.http.put<Profile>(this.urls.update, data).pipe(tap((p) => this._profile.set(p)));
-  }
 
+
+  update(data: ProfileUpdate): Observable<Profile> {
+  return this.http.put(this.urls.update, data).pipe(
+    switchMap(() => this.http.get<Profile>(this.urls.get)),
+    tap((p) => this._profile.set(p)),
+  );
+}
   changePassword(currentPassword: string, newPassword: string): Observable<void> {
     return this.http.put<void>(this.urls.password, { currentPassword, newPassword });
   }
