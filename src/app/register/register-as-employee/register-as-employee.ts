@@ -81,6 +81,7 @@ profession3Options = computed(() => {
 
         // Address
         address: ['', Validators.required],
+        city: ['', Validators.required],
         state: ['', Validators.required],
         pincode: ['', [Validators.required, Validators.pattern('^[0-9]{6}$')]],
 

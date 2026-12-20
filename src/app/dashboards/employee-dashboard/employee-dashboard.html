@@ -1,6 +1,6 @@
 <div class="emp">
 
-  <!-- Four-photo background -->
+  <!-- Four-photo background (decorative) -->
   <div class="bg" aria-hidden="true">
     <img src="/Employee_Dashboard1.jpeg" alt="" />
     <img src="/Employee_Dashboard2.jpeg" alt="" />
@@ -28,31 +28,40 @@
     <!-- Welcome + availability -->
     <section class="welcome">
       <h2>Good {{ greeting() }}, {{ firstName() }}</h2>
-      <p>{{ message }}</p>
+      <p>{{ message() }}</p>
 
       <button class="availability" type="button" role="switch"
-              [attr.aria-checked]="online()" (click)="online.set(!online())">
+              [attr.aria-checked]="online()" (click)="toggleOnline()">
         <span class="dot" [class.on]="online()"></span>
         {{ online() ? 'You are online. Requests can reach you' : 'You are offline. Go online to get jobs' }}
       </button>
     </section>
 
+    <!-- Next job (only shown when one exists) -->
+    @if (nextJob(); as job) {
+      <a class="next-job" routerLink="/employee/schedule">
+        <span class="tag">NEXT JOB</span>
+        <span class="job-main">{{ job.service }}</span>
+        <span class="job-meta">{{ job.time }} · {{ job.area }}</span>
+      </a>
+    }
+
     <!-- Four essentials only -->
     <section class="stats">
       <a class="stat" routerLink="/employee/requests">
-        <span class="value">{{ stats.newRequests }}</span>
+        <span class="value">{{ stats().newRequests }}</span>
         <span class="label">New requests</span>
       </a>
       <a class="stat" routerLink="/employee/schedule">
-        <span class="value">{{ stats.todayJobs }}</span>
+        <span class="value">{{ stats().todayJobs }}</span>
         <span class="label">Jobs today</span>
       </a>
       <a class="stat" routerLink="/employee/earnings">
-        <span class="value">₹{{ stats.weekEarnings }}</span>
+        <span class="value">₹{{ stats().weekEarnings }}</span>
         <span class="label">Earned this week</span>
       </a>
       <a class="stat" routerLink="/employee/reviews">
-        <span class="value">{{ stats.rating }} ★</span>
+        <span class="value">{{ stats().rating }} ★</span>
         <span class="label">Your rating</span>
       </a>
     </section>
